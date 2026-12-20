@@ -1,6 +1,6 @@
 import numpy as np
 
-from connect_four.gameloop.loop import Duncan, Game
+from connect_four.loop import Duncan, Game
 
 
 def main():
