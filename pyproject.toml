@@ -4,8 +4,11 @@ version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
 authors = [{ name = "Sietse Verbeek", email = "sietse.verbeek@outlook.com" }]
-requires-python = ">=3.14"
-dependencies = ["numpy>=2.5.5"]
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "numpy>=2.5.5",
+    "torch>=2.14.1",
+]
 
 [project.scripts]
 connect-four = "connect_four:main"
@@ -15,7 +18,7 @@ requires = ["uv_build>=0.14.0,<0.15.0"]
 build-backend = "uv_build"
 
 [dependency-groups]
-dev = ["pyright>=1.1.414", "ruff>=0.17.8"]
+dev = ["pyright>=1.1", "ruff>=0.17.8"]
 
 [tool.pyright]
 venvPath = "."
@@ -27,3 +30,11 @@ target-version = "py314"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[[tool.uv.index]]
+name = "pytorch-cuda"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cuda" }
