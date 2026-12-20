@@ -1,40 +1,57 @@
 import numpy as np
-import matplotlib.pyplot as plt
-class vier_oprij():
+
+
+class vier_oprij:
     def __init__(self, a, b, c, d):
         self.board = np.zeros((7, 7), dtype=int)
-        self._row_board = self.board.T
-        self._diagonal_board = np.fliplr(self.board)
+        self._update_boards()
 
-        self.a = a
-        self.b = b
-        self.c = c
-        self.d = d
-
+    def _update_boards(self):
+        self.diagonal_board = np.fliplr(self.board)
+        self.boards = [
+            self.board,  # Horizontaal
+            self.board.T,  # Verticaal
+            self.diagonal_board,  # Diagonaal \
+            self.diagonal_board.T,  # Diagonaal /
+        ]
 
     def make_move(self, player, column):
         # Implement the logic to make a move in the specified column for the given player
-        pass
+        # make move
+        self._update_boards()
 
     def available_moves(self):
         # Implement the logic to return a list of available moves (columns) on the board
         pass
 
-    def is_there_a_winner_with_boardss(self):
-        # Implement the logic to check if there is a winner on the board
-        winner = False
-        player1 = "Guido"
+    def is_there_a_winner_with_boardss(self, player1, player2):
 
+        for board in self.boards:
+            for i in range(board.shape[0]):
+                for j in range(board.shape[1] - 3):
+                    total = np.sum(board[i, j : j + 4])
 
-        
-        
-        return (winner, player1)
+                    if total == 4:
+                        return True, player1
 
+                    elif total == 40:
+                        return True, player2
+        return None, None
 
+    def is_there_a_winner(self, player1, player2):
+
+        for board in self.boards:
+            for i in range(board.shape[0]):
+                for j in range(board.shape[1] - 3):
+                    total = np.sum(board[i, j : j + 4])
+
+                    if total == 4:
+                        return True, player1
+
+                    elif total == 40:
+                        return True, player2
+        return None, None
 
 
 if __name__ == "__main__":
-    game = vier_oprij(10, 5, 2, 1)
-    game2 = vier_oprij(20, 4, 2, 2)
-
-    error = game + game2
+    pass
