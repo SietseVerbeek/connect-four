@@ -1,57 +1,72 @@
 import numpy as np
-
+LINES = [(0, 1), (1, 0), (1, 1), (1, -1)]
+ROWS = 6
+COLS = 7
 
 class vier_oprij:
-    def __init__(self, a, b, c, d):
-        self.board = np.zeros((7, 7), dtype=int)
-        self._update_boards()
+    def __init__(self):
+        self.board = np.zeros((ROWS, COLS), dtype=int)
+        # self._update_boards()
+        self.last_move = None
 
-    def _update_boards(self):
-        self.diagonal_board = np.fliplr(self.board)
-        self.boards = [
-            self.board,  # Horizontaal
-            self.board.T,  # Verticaal
-            self.diagonal_board,  # Diagonaal \
-            self.diagonal_board.T,  # Diagonaal /
-        ]
+    # def _update_boards(self):
+    #     self.diagonal_board = np.fliplr(self.board)
+    #     self.boards = [
+    #         self.board,  # Horizontaal
+    #         self.board.T,  # Verticaal
+    #         self.diagonal_board,  # Diagonaal \
+    #         self.diagonal_board.T,  # Diagonaal /
+    #     ]
 
     def make_move(self, player, column):
-        # Implement the logic to make a move in the specified column for the given player
-        # make move
-        self._update_boards()
+        # The board is indexed [row, col]; row 0 is the top, row ROWS - 1 the bottom.
+        # Drop the coin into the lowest free row of the column.
+        # Raises ValueError if the column is full.
+        for row in range(ROWS - 1, -1, -1):
+            if self.board[row, column] == 0:
+                self.board[row, column] = player.colour
+
+                # self._update_boards()
+                self.last_move = (row, column)
+
+                return
+        raise ValueError(f"column {column} is full")
 
     def available_moves(self):
-        # Implement the logic to return a list of available moves (columns) on the board
-        pass
+        # if the top row is not filled in the col, it is available
+        return [col for col in range(COLS) if self.board[0, col] == 0]
+        
 
-    def is_there_a_winner_with_boardss(self, player1, player2):
+    def winner_check(self):
+        if self.last_move is None:
+            return False
 
-        for board in self.boards:
-            for i in range(board.shape[0]):
-                for j in range(board.shape[1] - 3):
-                    total = np.sum(board[i, j : j + 4])
+        row, column = self.last_move
+        colour = self.board[row][column]
 
-                    if total == 4:
-                        return True, player1
 
-                    elif total == 40:
-                        return True, player2
-        return None, None
+        for d_row, d_col in LINES:
+            count = 1  # the coin just placed
+            count += self._count_in_direction(row, column, d_row, d_col, colour)
+            count += self._count_in_direction(row, column, -d_row, -d_col, colour)
+            if count >= 4:
+                return True
 
-    def is_there_a_winner(self, player1, player2):
+        return False
 
-        for board in self.boards:
-            for i in range(board.shape[0]):
-                for j in range(board.shape[1] - 3):
-                    total = np.sum(board[i, j : j + 4])
-
-                    if total == 4:
-                        return True, player1
-
-                    elif total == 40:
-                        return True, player2
-        return None, None
-
+    # adds counts of the colour in a hori/vert/diag directional 
+    # dictated by d_row and d_col
+    # continues until the board the next location is no longer equal to 
+    # the colour
+    def _count_in_direction(self, row, column, d_row, d_col, colour):
+        total = 0
+        r, c = row + d_row, column + d_col
+        while 0 <= r < ROWS and 0 <= c < COLS and self.board[r][c] == colour:
+            total += 1
+            r += d_row
+            c += d_col
+        return total
+            
 
 if __name__ == "__main__":
     pass
