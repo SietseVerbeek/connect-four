@@ -1,27 +1,57 @@
 from typing import Protocol
 
 import numpy as np
-import numpy.typing as npt
 
 
 class AgentProtocol(Protocol):
-    def move(self, board: npt.NDArray) -> int: ...
+    def move(self, board: vier_oprij, available_moves: np.ndarray) -> int: ...
 
 
 class Duncan:
-    def move(self, board: npt.NDArray) -> int:
+    def move(self, board: vier_oprij, available_moves: np.ndarray) -> int:
         return 1
 
 
+class ManualAgent:
+    def move(self, board: vier_oprij, available_moves: np.ndarray) -> int:
+        while True:
+            try:
+                Zet = int(input("Enter column number: "))
+                if Zet in available_moves:
+                    return Zet
+                else:
+                    print(f"Invalid move. Available moves are: {available_moves}")
+            except ValueError:
+                print("Invalid input. Please enter a valid integer.")
+                continue
+
+
 class Game:
-    def __init__(self, grid: npt.NDArray, agent1: AgentProtocol, agent2: AgentProtocol):
-        self.grid = grid
-        self.turns = np.prod(self.grid.shape).astype("int")
+    def __init__(self, board: vier_oprij, agent1: AgentProtocol, agent2: AgentProtocol):
+        self.board = board
+        self.turns = np.prod(self.board.board.shape).astype("int")
         self.players: list[AgentProtocol] = [agent1, agent2]
 
     def run(self):
-        i = 0
         for turn in range(self.turns):
-            print(self.players[turn % 2].move(self.grid))
-            i += 1
-        print(i)
+            available_move = self.board.available_moves()
+            player_index = turn % 2
+            print(f"Turn {turn + 1}: Player {player_index + 1}'s move")
+            kolom_zet = self.players[player_index].move(self.board, available_move)
+
+            if self.board.update(kolom_zet, player_index + 1):
+                print(f"Player {player_index} has won in turn {turn}!")
+                break
+
+            print(self.board.board)
+        # pas het board aan en updat self.grid
+
+
+if __name__ == "__main__":
+    from connect_four.game import vier_oprij
+
+    vier_oprij_game = vier_oprij()
+    bord = vier_oprij_game.board
+
+    game = Game(vier_oprij_game, ManualAgent(), ManualAgent())
+    game.run()
