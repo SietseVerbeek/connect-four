@@ -32,7 +32,7 @@ class Game:
         self.turns = np.prod(self.board.board.shape).astype("int")
         self.players: list[AgentProtocol] = [agent1, agent2]
 
-    def run(self):
+    def run(self) -> AgentProtocol | None:
         for turn in range(self.turns):
             available_move = self.board.available_moves()
             player_index = turn % 2
@@ -41,9 +41,10 @@ class Game:
 
             if self.board.update(kolom_zet, player_index + 1):
                 print(f"Player {player_index} has won in turn {turn}!")
-                break
-
+                return self.players[player_index]
             print(self.board.board)
+
+        return None
         # pas het board aan en updat self.grid
 
 
