@@ -1,6 +1,8 @@
 from typing import Protocol
-
+from connect_four.game import vier_oprij
+from connect_four.evo import NNPlayer
 import numpy as np
+import torch
 
 
 class AgentProtocol(Protocol):
@@ -25,6 +27,28 @@ class ManualAgent:
                 print("Invalid input. Please enter a valid integer.")
                 continue
 
+class NNAdapter:
+    def __init__(self, model: NNPlayer, speler_id: int) -> None:
+        self.model = model
+        self.speler_id = speler_id  # 1 voor agent1, 2 voor agent2
+
+    def move(self, board: vier_oprij, available_moves: np.ndarray) -> int:
+        # Game geeft het vier_oprij-object door, dus pak het NumPy-array via board.board
+        device = "cpu"
+        raster = board.board
+        perspectief = np.where(
+            raster == self.speler_id,
+            1.0,
+            np.where(raster == 0, 0.0, -1.0),
+        )
+        bord_tensor = torch.tensor(perspectief, dtype=torch.float32, device=device)
+
+        with torch.no_grad():
+            logits = self.model(bord_tensor)
+
+        mask = torch.full_like(logits, float("-inf"))
+        mask[available_moves] = 0.0
+        return int(torch.argmax(logits + mask).item())
 
 class Game:
     def __init__(self, board: vier_oprij, agent1: AgentProtocol, agent2: AgentProtocol):

@@ -32,7 +32,7 @@ class NNPlayer(nn.Module):
                 mask = torch.rand_like(param) < mutation_prob
                 param.add_(torch.randn_like(param) * std_dev)
 
-    def copy_weights(self, model: NNPlayer):
+    def copy_weights(self, model: "NNPlayer"):
         self.load_state_dict(model.state_dict())
 
     def forward(self, x):
