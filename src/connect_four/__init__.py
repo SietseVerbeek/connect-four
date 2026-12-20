@@ -1,2 +1,1 @@
-def main() -> None:
-    print("Hello from connect-four!")
+from connect_four.main import main
